@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validador de Cierre Pro - Mundo</title>
+    <style>
+        /* =========================================
+           TEMAS Y VARIABLES (UI PREMIUM NATIVA)
+           ========================================= */
+        :root {
+            /* TEMA CLARO */
+            --bg-body: #f4f7fb;
+            --bg-card: #ffffff;
+            --bg-header: rgba(255, 255, 255, 0.85);
+            --mundo-blue: #002277;
+            --mundo-blue-light: #3355aa;
+            --mundo-blue-gradient: linear-gradient(135deg, #002277 0%, #0044cc 100%);
+            --mundo-red: #E3000F;
+            --mundo-red-light: #fff0f1;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            --input-bg: #f8fafc;
+            --input-focus-ring: rgba(0, 34, 119, 0.15);
+            --highlight-bg: #e0e7ff;
+            --highlight-text: #1e40af;
+            --btn-text: #ffffff;
+            --success: #059669;
+            --success-bg: #ecfdf5;
+            
+            /* Sombras modernas (suaves y en capas) */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --shadow-lg: 0 10px 25px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
+        }
+
+        [data-theme="dark"] {
+            /* TEMA OSCURO (Deep Blue Space) */
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --bg-header: rgba(30, 41, 59, 0.85);
+            --mundo-blue: #60a5fa; 
+            --mundo-blue-light: #93c5fd;
+            --mundo-blue-gradient: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            --mundo-red: #f87171;
+            --mundo-red-light: rgba(248, 113, 113, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --input-bg: #0f172a;
+            --input-focus-ring: rgba(96, 165, 250, 0.25);
+            --highlight-bg: #1e3a8a;
+            --highlight-text: #bfdbfe;
+            --btn-text: #ffffff;
+            --success: #34d399;
+            --success-bg: rgba(16, 185, 129, 0.1);
+            --shadow-lg: 0 10px 25px -3px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: var(--text-main);
+            background-color: var(--bg-body);
+            /* Fondo CSS Pattern: Matrix de Puntos (Cero carga) */
+            background-image: radial-gradient(var(--border-color) 1px, transparent 1px);
+            background-size: 20px 20px;
+            margin: 0;
+            padding-bottom: 60px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* =========================================
+           ENCABEZADO (GLASSMORPHISM)
+           ========================================= */
+        header {
+            background-color: var(--bg-header);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 30px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .logo-title {
+            color: var(--mundo-blue);
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-transform: uppercase;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .theme-btn {
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            box-shadow: var(--shadow-sm);
+        }
+        .theme-btn:hover { 
+            border-color: var(--mundo-blue);
+            transform: translateY(-1px);
+        }
+
+        /* Stepper Educativo (Línea de progreso visual) */
+        .stepper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.3s;
+        }
+        .step.active {
+            color: var(--mundo-blue);
+        }
+        .step-num {
+            background: var(--border-color);
+            color: var(--bg-body);
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 0.85rem;
+            font-weight: 700;
+            transition: all 0.3s;
+        }
+        .step.active .step-num {
+            background: var(--mundo-blue);
+            color: var(--bg-card);
+            box-shadow: 0 0 0 3px var(--input-focus-ring);
+        }
+        .step-divider {
+            height: 2px;
+            width: 30px;
+            background: var(--border-color);
+            border-radius: 2px;
+        }
+
+        /* =========================================
+           VISTAS Y ANIMACIONES
+           ========================================= */
+        .container {
+            max-width: 1050px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .view {
+            display: none;
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .view.active { display: block; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =========================================
+           VISTA 1: FORMULARIO CONFIGURACIÓN
+           ========================================= */
+        .card-form {
+            background: var(--bg-card);
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            padding: 35px;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .tabs-horizontales {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 30px;
+            background: var(--input-bg);
+            padding: 5px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            font-weight: 700;
+            padding: 12px 20px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .tab-btn:hover { color: var(--text-main); }
+        .tab-btn.active {
+            background: var(--bg-card);
+            color: var(--mundo-blue);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Formulario GRID */
+        .grid-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .span-2 { grid-column: span 2; }
+        .span-full { grid-column: 1 / -1; }
+        @media (max-width: 768px) { .span-2 { grid-column: span 1; } }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        input[type="text"], input[type="email"], input[type="tel"], input[type="date"], select {
+            width: 100%;
+            padding: 12px 14px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--mundo-blue);
+            background-color: var(--bg-card);
+            box-shadow: 0 0 0 4px var(--input-focus-ring);
+        }
+
+        /* Checkboxes Profesionales */
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .checkbox-group label {
+            text-transform: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            background: var(--input-bg);
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s;
+            margin: 0;
+        }
+        .checkbox-group label:hover {
+            border-color: var(--mundo-blue-light);
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--mundo-blue);
+            cursor: pointer;
+        }
+        .checkbox-group input:checked + span {
+            color: var(--mundo-blue);
+        }
+
+        /* Toggle Buttons */
+        .toggle-group {
+            display: flex;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            padding: 3px;
+        }
+        .toggle-group input[type="radio"] { display: none; }
+        .toggle-group label {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            margin: 0;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-radius: 6px;
+            transition: all 0.2s;
+            justify-content: center;
+        }
+        .toggle-group input[type="radio"]:checked + label {
+            background: var(--bg-card);
+            color: var(--mundo-blue);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-accion-principal {
+            background: var(--mundo-blue-gradient);
+            color: #fff;
+            border: none;
+            padding: 16px 30px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 35px;
+            box-shadow: 0 10px 15px -3px rgba(0, 34, 119, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-accion-principal:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 15px 20px -3px rgba(0, 34, 119, 0.4);
+        }
+        .btn-accion-principal:active {
+            transform: translateY(1px);
+        }
+
+        /* =========================================
+           VISTA 2: LECTURA ENFOCADA (TELEPROMPTER)
+           ========================================= */
+        .lectura-wrapper {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card-lectura {
+            background: var(--bg-card);
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            padding: 50px 60px;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: var(--text-main);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Decoración sutil en la tarjeta de lectura */
+        .card-lectura::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 6px;
+            background: var(--mundo-blue-gradient);
+        }
+
+        .variable {
+            font-weight: 800;
+            color: var(--mundo-blue);
+            background-color: var(--highlight-bg);
+            padding: 2px 8px;
+            border-radius: 6px;
+            border-bottom: 2px solid var(--mundo-blue);
+        }
+
+        .plan-descripcion {
+            font-weight: 500;
+            font-style: italic;
+            color: var(--text-main);
+            background-color: var(--input-bg);
+            padding: 18px 20px;
+            border-left: 4px solid var(--mundo-blue);
+            border-radius: 0 8px 8px 0;
+            margin: 20px 0;
+        }
+
+        .bullet-list { margin-left: 25px; margin-bottom: 20px; }
+        .bullet-item { margin-bottom: 12px; }
+        .oculto { display: none !important; }
+
+        /* Cajas Destacadas (Salvavidas) */
+        .salvavidas-box {
+            background: var(--mundo-red-light);
+            border-left: 5px solid var(--mundo-red);
+            padding: 25px;
+            margin-top: 40px;
+            border-radius: 0 8px 8px 0;
+        }
+        .salvavidas-box h3 {
+            color: var(--mundo-red);
+            margin-top: 0;
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Barra de acciones de lectura */
+        .acciones-lectura {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .btn-secundario {
+            background: var(--input-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 16px 25px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            flex: 1;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-secundario:hover { background: var(--border-color); }
+        
+        .btn-copiar {
+            background: var(--success);
+            color: #fff;
+            border: none;
+            padding: 16px 25px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            flex: 2;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        .btn-copiar:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        @media (max-width: 600px) {
+            .card-lectura { padding: 30px 20px; }
+            .acciones-lectura { flex-direction: column; }
+        }
+    </style>
+</head>
+<body data-theme="light">
+
+    <!-- ENCABEZADO GLASMORPHISM -->
+    <header>
+        <div class="logo-title">
+            <span style="font-size: 1.8rem;">🟣</span> Validador Mundo
+        </div>
+        <div class="header-controls">
+            <!-- Stepper Progress -->
+            <div class="stepper">
+                <div class="step active" id="step-1"><div class="step-num">1</div> Configurar</div>
+                <div class="step-divider"></div>
+                <div class="step" id="step-2"><div class="step-num">2</div> Leer Guion</div>
+            </div>
+            <!-- Theme Toggle -->
+            <button class="theme-btn" onclick="toggleTheme()" title="Cambiar tema">
+                <span id="theme-icon">🌙</span> <span id="theme-text">Oscuro</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <!-- ==========================================
+             VISTA 1: FORMULARIO (CONFIGURACIÓN)
+             ========================================== -->
+        <div id="vista-formulario" class="view active">
+            <div class="card-form">
+                
+                <!-- Pestañas Horizontales -->
+                <div class="tabs-horizontales">
+                    <button class="tab-btn active" onclick="seleccionarServicio('hogar')">🏠 Servicios Hogar</button>
+                    <button class="tab-btn" onclick="seleccionarServicio('movil')">📱 Servicios Móviles</button>
+                </div>
+
+                <!-- FORMULARIO HOGAR -->
+                <div id="form-hogar" class="tab-content active">
+                    <div class="grid-form">
+                        <div>
+                            <label>👤 Nombre del Cliente</label>
+                            <input type="text" id="in-h-nombre" placeholder="Ej. Juan Pérez">
+                        </div>
+                        <div>
+                            <label>🪪 RUT del Cliente</label>
+                            <input type="text" id="in-h-rut" placeholder="12.345.678-9">
+                        </div>
+                        
+                        <div class="span-full">
+                            <label>📦 Oferta Adquirida</label>
+                            <select id="in-h-oferta">
+                                <option value="">Seleccione el plan...</option>
+                                
+                                <optgroup label="1 Mundo (Solo Internet / Solo TV)">
+                                    <option value="1M 800M">1M 800M (Internet Fibra 800 Mbps)</option>
+                                    <option value="1M 1000M">1M 1000M (Internet Fibra 1 Gbps)</option>
+                                    <option value="1M 2000M">1M 2000M (Internet Fibra 2 Gbps)</option>
+                                    <option value="1M 3000M">1M 3000M (Internet Fibra 3 Gbps)</option>
+                                    <option value="1M 10GB">1M 10GB (Internet Fibra 10 Gbps)</option>
+                                    <option value="1M Mundo GO">1M Mundo GO (Solo Televisión)</option>
+                                </optgroup>
+                                
+                                <optgroup label="2 Mundo (Internet + Televisión)">
+                                    <option value="2M 800 + GO">2M 800 + GO (Internet 800 Mbps + TV)</option>
+                                    <option value="2M 1000 + GO">2M 1000 + GO (Internet 1 Gbps + TV)</option>
+                                    <option value="2M 3GB + GO">2M 3GB + GO (Internet 3 Gbps + TV)</option>
+                                    <option value="2M 10GB + GO">2M 10GB + GO (Internet 10 Gbps + TV)</option>
+                                </optgroup>
+                                
+                                <optgroup label="3 Mundo (Internet + TV + Telefonía)">
+                                    <option value="3M 1000 + GO + FJ">3M 1000 + GO + FJ (Internet 1 Gbps + TV + Fono)</option>
+                                    <option value="3M 3000 + GO + FJ">3M 3000 + GO + FJ (Internet 3 Gbps + TV + Fono)</option>
+                                    <option value="3M 10GB + GO + FJ">3M 10GB + GO + FJ (Internet 10 Gbps + TV + Fono)</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        
+                        <div class="span-2">
+                            <label>⚙️ Características a Mencionar</label>
+                            <div class="checkbox-group">
+                                <label><input type="checkbox" id="chk-h-internet" checked> <span>Internet Fibra</span></label>
+                                <label><input type="checkbox" id="chk-h-tv"> <span>TV Mundo Go</span></label>
+                                <label><input type="checkbox" id="chk-h-fono"> <span>Telefonía Fija</span></label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label>📅 Fecha de Agenda</label>
+                            <input type="date" id="in-h-fecha">
+                        </div>
+                        <div>
+                            <label>⏰ Franja Horaria</label>
+                            <select id="in-h-franja">
+                                <option value="[Franja]">Seleccionar...</option>
+                                <option value="AM (09:00 a 14:00 hrs)">AM (Mañana)</option>
+                                <option value="PM (14:00 a 19:00 hrs)">PM (Tarde)</option>
+                            </select>
+                        </div>
+                        <div class="span-2">
+                            <label>➕ Productos Adicionales (Opcional)</label>
+                            <input type="text" id="in-h-adicionales" placeholder="Ej. 1 Decodificador por $2.500">
+                        </div>
+                        <div>
+                            <label>📧 Correo Electrónico</label>
+                            <input type="email" id="in-h-correo" placeholder="cliente@correo.cl">
+                        </div>
+                        <div>
+                            <label>📱 Celular Principal</label>
+                            <input type="tel" id="in-h-num1" placeholder="9 1234 5678">
+                        </div>
+                        <div>
+                            <label>📲 Celular Secundario</label>
+                            <input type="tel" id="in-h-num2" placeholder="Opcional">
+                        </div>
+                        <div>
+                            <label>🔄 Tipo de Cliente</label>
+                            <div class="toggle-group">
+                                <input type="radio" id="h-nuevo" name="tipo_h_cliente" value="nuevo" checked onchange="toggleCiclo('hogar')">
+                                <label for="h-nuevo">Nuevo</label>
+                                <input type="radio" id="h-actual" name="tipo_h_cliente" value="actual" onchange="toggleCiclo('hogar')">
+                                <label for="h-actual">Actual</label>
+                            </div>
+                        </div>
+                        <div id="box-h-ciclo" style="display: none;">
+                            <label>🗓️ Ciclo Actual</label>
+                            <select id="in-h-ciclo">
+                                <option value="[Ciclo]">Seleccionar...</option>
+                                <option value="1">Ciclo 1</option><option value="5">Ciclo 5</option>
+                                <option value="10">Ciclo 10</option><option value="15">Ciclo 15</option>
+                                <option value="20">Ciclo 20</option><option value="25">Ciclo 25</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FORMULARIO MÓVIL -->
+                <div id="form-movil" class="tab-content">
+                    <div class="grid-form">
+                        <div>
+                            <label>👤 Nombre del Cliente</label>
+                            <input type="text" id="in-m-nombre" placeholder="Ej. Ana Soto">
+                        </div>
+                        <div>
+                            <label>🪪 RUT del Cliente</label>
+                            <input type="text" id="in-m-rut" placeholder="19.876.543-2">
+                        </div>
+                        
+                        <div class="span-full">
+                            <label>📦 Plan Móvil Adquirido</label>
+                            <select id="in-m-oferta">
+                                <option value="">Seleccione el plan móvil...</option>
+                                
+                                <optgroup label="Líneas Nuevas y Portabilidad">
+                                    <option value="PLAN MÓVIL S">PLAN MÓVIL S (100GB)</option>
+                                    <option value="PLAN MÓVIL M">PLAN MÓVIL M (300GB)</option>
+                                    <option value="PLAN MÓVIL L">PLAN MÓVIL L (500GB)</option>
+                                    <option value="PLAN MÓVIL XL">PLAN MÓVIL XL (Libre)</option>
+                                    <option value="PLAN MÓVIL SENIOR">PLAN MÓVIL SENIOR (+60 años)</option>
+                                </optgroup>
+                                
+                                <optgroup label="Planes Cartera">
+                                    <option value="PLAN MÓVIL S CARTERA">PLAN MÓVIL S CARTERA (50GB)</option>
+                                    <option value="PLAN MÓVIL M CARTERA">PLAN MÓVIL M CARTERA (150GB)</option>
+                                    <option value="PLAN MÓVIL XL CARTERA">PLAN MÓVIL XL CARTERA (Libre)</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label>📲 Tipo de Línea</label>
+                            <div class="toggle-group">
+                                <input type="radio" id="m-linea-nueva" name="tipo_m_linea" value="nueva" checked onchange="togglePortabilidad()">
+                                <label for="m-linea-nueva">Nueva</label>
+                                <input type="radio" id="m-linea-porta" name="tipo_m_linea" value="portabilidad" onchange="togglePortabilidad()">
+                                <label for="m-linea-porta">Portar</label>
+                            </div>
+                        </div>
+                        <div id="box-m-compania" class="span-2" style="display:none;">
+                            <div style="display: flex; gap: 20px;">
+                                <div style="flex: 1;">
+                                    <label>#️⃣ Números a Portar</label>
+                                    <input type="text" id="in-m-numeros-portar" placeholder="Ej. 912345678, 987654321">
+                                </div>
+                                <div style="flex: 1;">
+                                    <label>🏢 Compañía Donante</label>
+                                    <select id="in-m-compania">
+                                        <option value="[Compañía]">Seleccione...</option>
+                                        <option value="Entel">Entel</option><option value="Movistar">Movistar</option>
+                                        <option value="Claro">Claro</option><option value="WOM">WOM</option>
+                                        <option value="VTR">VTR</option><option value="Virgin Mobile">Virgin Mobile</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label>🚚 Método de Entrega</label>
+                            <div class="toggle-group">
+                                <input type="radio" id="m-entrega-dom" name="tipo_m_entrega" value="domicilio" checked onchange="toggleEntrega()">
+                                <label for="m-entrega-dom">Domicilio</label>
+                                <input type="radio" id="m-entrega-suc" name="tipo_m_entrega" value="sucursal" onchange="toggleEntrega()">
+                                <label for="m-entrega-suc">Sucursal</label>
+                            </div>
+                        </div>
+                        <div id="box-m-direccion">
+                            <label>📍 Dirección de Envío</label>
+                            <input type="text" id="in-m-direccion" placeholder="Ej. Av. Providencia 1234">
+                        </div>
+                        <div id="box-m-sucursal" style="display: none;">
+                            <label>🏪 Opciones de Sucursal</label>
+                            <div class="checkbox-group">
+                                <label><input type="checkbox" id="chk-m-prioritario"> <span>Retiro prioritario (hoy)</span></label>
+                            </div>
+                        </div>
+                        <div>
+                            <label>📧 Correo Electrónico</label>
+                            <input type="email" id="in-m-correo" placeholder="cliente@correo.cl">
+                        </div>
+                        <div>
+                            <label>📱 Celular Contacto</label>
+                            <input type="tel" id="in-m-num1" placeholder="9 1234 5678">
+                        </div>
+                        <div>
+                            <label>📲 Celular Secundario</label>
+                            <input type="tel" id="in-m-num2" placeholder="Opcional">
+                        </div>
+                        <div>
+                            <label>🔄 Tipo de Cliente</label>
+                            <div class="toggle-group">
+                                <input type="radio" id="m-cliente-nuevo" name="tipo_m_cliente" value="nuevo" checked onchange="toggleCiclo('movil')">
+                                <label for="m-cliente-nuevo">Nuevo</label>
+                                <input type="radio" id="m-cliente-actual" name="tipo_m_cliente" value="actual" onchange="toggleCiclo('movil')">
+                                <label for="m-cliente-actual">Actual</label>
+                            </div>
+                        </div>
+                        <div id="box-m-ciclo" style="display: none;">
+                            <label>🗓️ Ciclo Actual</label>
+                            <select id="in-m-ciclo">
+                                <option value="[Ciclo]">Seleccionar...</option>
+                                <option value="1">Ciclo 1</option><option value="5">Ciclo 5</option>
+                                <option value="10">Ciclo 10</option><option value="15">Ciclo 15</option>
+                                <option value="20">Ciclo 20</option><option value="25">Ciclo 25</option>
+                            </select>
+                        </div>
+                        <div class="span-2">
+                            <label>⚡ Lógica de Activación</label>
+                            <div class="toggle-group" style="flex-direction: column;">
+                                <input type="radio" id="m-act-pre" name="tipo_m_activacion" value="prepago_postpago">
+                                <label for="m-act-pre">Prepago a Postpago (Requiere Código PIN)</label>
+                                
+                                <input type="radio" id="m-act-post" name="tipo_m_activacion" value="nueva_postpago" checked>
+                                <label for="m-act-post">Línea Nueva / Postpago a Postpago (Automático)</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-accion-principal" onclick="generarGuion()">
+                    <span>✨</span> Generar Guion de Lectura
+                </button>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             VISTA 2: LECTURA ENFOCADA (TELEPROMPTER)
+             ========================================== -->
+        <div id="vista-lectura" class="view">
+            <div class="lectura-wrapper">
+                <div class="card-lectura" id="contenedor-texto">
+                    <!-- El texto se inyecta aquí vía JavaScript -->
+                </div>
+                
+                <div class="acciones-lectura">
+                    <button class="btn-secundario" onclick="volverEdicion()">
+                        <span>✏️</span> Volver a Editar
+                    </button>
+                    <button class="btn-copiar" onclick="copiarAlPortapapeles()">
+                        <span>📋</span> Copiar al Portapapeles
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div> <!-- Fin Container -->
+
+    <script>
+        let servicioActual = 'hogar';
+
+        // ==========================================
+        // DICCIONARIO DE PLANES Y DESCRIPCIONES
+        // ==========================================
+        const textosPlanes = {
+            // HOGAR
+            "1M 800M": "Valor promocional de 15.990 por 12 meses y valor fijo de 21.990 desde el mes 13. Internet fibra simétrica con velocidad máxima de 800 Mbps de subida y bajada, sujeto a factibilidad técnica.",
+            "1M 1000M": "Valor promocional de 15.990 por 12 meses y valor fijo de 21.990 desde el mes 13. Internet fibra simétrica con velocidad máxima de 1 Gbps de subida y bajada.",
+            "1M 2000M": "Valor promocional de 16.990 por 12 meses y valor fijo de 22.990 desde el mes 13. Internet fibra asimétrica con velocidad máxima de bajada de 2 Gbps y subida de 1 Gbps.",
+            "1M 3000M": "Valor promocional de 19.990 por 12 meses y valor fijo de 26.990 desde el mes 13. Internet fibra asimétrica con velocidad máxima de bajada de 3 Gbps y subida de 1.5 Gbps.",
+            "1M 10GB": "Valor promocional de 30.990 por 12 meses y valor fijo de 63.500 desde el mes 13. Internet fibra con velocidad máxima de bajada de 10 Gbps y subida de 5 Gbps.",
+            "1M Mundo GO": "Valor fijo de $26.990/mes. ¡Servicio de televisión Smart Mundo GO para 4 dispositivos simultáneo!, con más de 180 canales y un decodificador smart TV.",
+            
+            "2M 800 + GO": "Valor promocional de 25.990 por 12 meses y valor fijo de 36.150 desde el mes 13. ¡Internet fibra simétrica de hasta 800 Mbps y servicio de televisión Mundo GO! que incluye un deco. 183 canales y 4 pantallas simultáneo.",
+            "2M 1000 + GO": "Valor promocional de 28.990 por 12 meses y valor fijo de 46.150 desde el mes 13. ¡Internet fibra asimétrica de 2 Gbps de descarga y 1 Gbps de subida y servicio de televisión Mundo GO! que incluye un deco. 183 canales y 4 pantallas simultáneo.",
+            "2M 3GB + GO": "Valor promocional de 38.990 por 12 meses y valor fijo de 52.800 desde el mes 13. Internet fibra de hasta 3 Gbps de bajada y 1.5 Gbps de subida, junto a servicio Mundo GO! que incluye un deco. 183 canales y 4 pantallas simultáneo.",
+            "2M 10GB + GO": "Valor promocional de 69.290 por 12 meses y valor fijo de 94.800 desde el mes 13. ¡Internet fibra de hasta 10 Gbps de bajada y 5 Gbps de subida, incluyendo servicio Mundo GO! que incluye un deco. 183 canales y 4 pantallas simultáneo.",
+            
+            "3M 1000 + GO + FJ": "Valor fijo de $59.000/mes. ¡Internet fibra simétrica de hasta 1 Gbps y servicio de televisión Mundo GO! que incluye un deco. 183 canales y 4 pantallas simultáneo. Llamadas ilimitadas a fijo y móvil.",
+            "3M 3000 + GO + FJ": "Valor fijo de $69.500/mes. Internet fibra con hasta 3 Gbps de bajada y 1.5 Gbps de subida, más servicio de televisión Mundo GO! que incluye un deco. 183 canales y 4 pantallas simultáneo. Llamadas ilimitadas a fijo y móvil.",
+            "3M 10GB + GO + FJ": "Valor fijo de $111.500/mes. ¡Internet fibra con hasta 10 Gbps de bajada y 5 Gbps de subida, servicio de televisión Mundo GO! que incluye un deco. 183 canales y 4 pantallas simultáneo. Llamadas ilimitadas a fijo y móvil.",
+            
+            // MÓVILES
+            "PLAN MÓVIL S": "Navegación de 100GB, 1000 MINUTOS, 100SMS Y RRSS que NO consumen de sus datos cómo: WhatsApp, Instagram, Facebook, Messenger, X. Valor de $5490 por 12 meses, a partir del mes 13 valor normal de $8990.",
+            "PLAN MÓVIL M": "Navegación de 300GB, MINUTOS LIBRES, 100SMS Y RRSS que NO consumen de sus datos cómo: Spotify, WhatsApp, Instagram, Facebook, Messenger, X. Valor de $5990 por 12 meses, a partir del mes 13 valor normal de $10.490.",
+            "PLAN MÓVIL L": "Navegación de 500GB, MINUTOS LIBRES, 100SMS Y RRSS que NO consumen de sus datos cómo: Spotify, WhatsApp, Instagram, Facebook, Messenger, X. Valor de $7990 por 12 meses, a partir del mes 13 valor normal de $13.490.",
+            "PLAN MÓVIL XL": "Navegación LIBRE, MINUTOS LIBRES, 1000 SMS Y RRSS que NO consumen de sus datos cómo: Spotify, WhatsApp, Instagram, Facebook, Messenger, X. Valor de $8394 por 6 meses, a partir del mes 7 valor normal de $13.990.",
+            
+            "PLAN MÓVIL S CARTERA": "Navegación de 50GB, 1000 MINUTOS, 100SMS Y RRSS que NO consumen de sus datos cómo: WhatsApp, Instagram, Facebook, Messenger, X. Valor de $4990 permanente.",
+            "PLAN MÓVIL M CARTERA": "Navegación de 150GB, MINUTOS LIBRES, 100SMS Y RRSS que NO consumen de sus datos cómo: WhatsApp, Instagram, Facebook, Messenger, X. Valor de $5990 permanente.",
+            "PLAN MÓVIL XL CARTERA": "Navegación LIBRE, MINUTOS LIBRES, 1000 SMS Y RRSS que NO consumen de sus datos cómo: Spotify, WhatsApp, Instagram, Facebook, Messenger, X. Valor de $5500 x12 meses, a partir del mes 13 al 24 valor de $7990 y partir del mes 25 valor de $13.490.",
+            
+            "PLAN MÓVIL SENIOR": "Navegación de 50GB, 1000 MINUTOS, 100SMS Y RRSS que NO consumen de sus datos cómo: WhatsApp, Instagram, Facebook, Messenger, X. Valor de $3990 permanente."
+        };
+
+        // ==========================================
+        // FUNCIONES AUXILIARES Y SANITIZADOR
+        // ==========================================
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const icon = document.getElementById('theme-icon');
+            const text = document.getElementById('theme-text');
+            
+            if (currentTheme === 'light') {
+                body.setAttribute('data-theme', 'dark');
+                icon.innerText = '☀️';
+                text.innerText = 'Claro';
+            } else {
+                body.setAttribute('data-theme', 'light');
+                icon.innerText = '🌙';
+                text.innerText = 'Oscuro';
+            }
+        }
+
+        function seleccionarServicio(servicio) {
+            servicioActual = servicio;
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById('form-' + servicio).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function toggleCiclo(tipo) {
+            const el = document.querySelector(`input[name="tipo_${tipo.charAt(0)}_cliente"]:checked`);
+            const esActual = el && el.value === 'actual';
+            document.getElementById(`box-${tipo.charAt(0)}-ciclo`).style.display = esActual ? 'block' : 'none';
+        }
+
+        function togglePortabilidad() {
+            const el = document.getElementById('m-linea-porta');
+            const esPorta = el && el.checked;
+            document.getElementById('box-m-compania').style.display = esPorta ? 'block' : 'none';
+        }
+
+        function toggleEntrega() {
+            const el = document.getElementById('m-entrega-dom');
+            const esDomicilio = el && el.checked;
+            document.getElementById('box-m-direccion').style.display = esDomicilio ? 'block' : 'none';
+            const boxSucursal = document.getElementById('box-m-sucursal');
+            if (boxSucursal) boxSucursal.style.display = esDomicilio ? 'none' : 'block';
+        }
+
+        function formatearFecha(fechaInput) {
+            if (!fechaInput) return "[fecha de agenda]";
+            const opciones = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(fechaInput + 'T00:00:00').toLocaleDateString('es-ES', opciones);
+        }
+
+        // ==========================================
+        // LÓGICA DE GENERACIÓN DE GUION
+        // ==========================================
+        function generarGuion() {
+            const contenedor = document.getElementById('contenedor-texto');
+            let htmlGenerado = "";
+
+            if (servicioActual === 'hogar') {
+                // VARIABLES HOGAR
+                const nombre = escapeHTML(document.getElementById('in-h-nombre')?.value) || '[nombre del cliente]';
+                const rut = escapeHTML(document.getElementById('in-h-rut')?.value) || '[Rut del cliente]';
+                const ofertaClave = document.getElementById('in-h-oferta')?.value;
+                const nombreOferta = ofertaClave || '[Oferta entregada]';
+                const descripcionOferta = textosPlanes[ofertaClave] || '[Descripción de la oferta]';
+
+                const adicionales = escapeHTML(document.getElementById('in-h-adicionales')?.value);
+                const fecha = formatearFecha(document.getElementById('in-h-fecha')?.value);
+                const franja = document.getElementById('in-h-franja')?.value || '[Franja]';
+                const correo = escapeHTML(document.getElementById('in-h-correo')?.value) || '[correo del cliente]';
+                const num1 = escapeHTML(document.getElementById('in-h-num1')?.value) || '[número 1]';
+                const num2 = escapeHTML(document.getElementById('in-h-num2')?.value);
+                const txtNum2 = num2 ? ` y <span class="variable">${num2}</span>` : '';
+                
+                const tipoClienteElement = document.querySelector('input[name="tipo_h_cliente"]:checked');
+                const tipoCliente = tipoClienteElement ? tipoClienteElement.value : 'nuevo';
+                const ciclo = document.getElementById('in-h-ciclo')?.value || '[Ciclo]';
+
+                // Checkboxes Técnicos Hogar
+                let serviciosTexto = '';
+                const chkInt = document.getElementById('chk-h-internet');
+                const chkTV = document.getElementById('chk-h-tv');
+                const chkFono = document.getElementById('chk-h-fono');
+                
+                if ((chkInt && chkInt.checked) || (chkTV && chkTV.checked) || (chkFono && chkFono.checked)) {
+                    serviciosTexto = '<div class="bullet-list">';
+                    if(chkInt && chkInt.checked) {
+                        serviciosTexto += '<div class="bullet-item"><strong>Internet:</strong> Tecnología de Fibra Óptica compatible con Wifi 6 para conexión entre 10 a 16 dispositivos según oferta con medición exacta por cable de red.</div>';
+                    }
+                    if(chkTV && chkTV.checked) {
+                        serviciosTexto += '<div class="bullet-item"><strong>Televisión Mundo Go:</strong> Más de 180 canales en HD, incluye decodificador que convierte la TV en Smart TV, capacidad para 4 dispositivos en simultáneo.</div>';
+                    }
+                    if(chkFono && chkFono.checked) {
+                        serviciosTexto += '<div class="bullet-item"><strong>Telefonía fija:</strong> Llamadas ilimitadas a móviles y fijos. Puede ser tanto en número nuevo o portabilidad.</div>';
+                    }
+                    serviciosTexto += '</div>';
+                }
+
+                let facturacionTexto = '';
+                if(tipoCliente === 'nuevo') {
+                    facturacionTexto = '<p>Nuestro cobro es por mes adelantado y contamos con 6 ciclos de facturación 1,5,10,15,20 y 25. La primera boleta se genera el día del ciclo asignado más cercano a su fecha de instalación. Cuenta con 20 dias para el pago de su boleta y tendrá métodos de pago cómo nuestra sucursal virtual Mundo, Webpay, BancoEstado, Sencillito, Multicaja, entre otros, usando el RUT del titular.</p>';
+                } else {
+                    facturacionTexto = `<p>El servicio nuevo se acopla al mismo ciclo de facturación actual <strong>(Ciclo <span class="variable">${ciclo}</span>)</strong> y recuerde que se puede generar un cobro proporcional desde su fecha de activación a su ciclo asignado solo si corresponde. Cuenta con 20 dias para el pago de su boleta y tendrá métodos de pago cómo nuestra sucursal virtual Mundo, Webpay, BancoEstado, Sencillito, Multicaja, entre otros, usando el RUT del titular.</p>`;
+                }
+
+                htmlGenerado = `
+                    <p>Señor/a <span class="variable">${nombre}</span>, identificado con RUT <span class="variable">${rut}</span>, Le recuerdo la oferta anteriormente contratada.</p>
+                    <p>Usted adquiere el plan <span class="variable">${nombreOferta}</span>, el cual incluye:</p>
+                    
+                    <div class="plan-descripcion">
+                        ${descripcionOferta}
+                    </div>
+                    
+                    ${serviciosTexto}
+                    
+                    ${adicionales ? `<p>Adicionalmente: <span class="variable">${adicionales}</span>.</p>` : ''}
+
+                    <p>Le recuerdo que la instalación no tiene costo y nuestros equipos se entregan en comodato y deben devolverse si se da de baja el servicio. En caso de no devolver los equipos, Mundo enviará personal autorizado a su domicilio para el retiro de estos, si la devolución no se concreta se realizará el cobro correspondiente.</p>
+                    
+                    <p>Su fecha de agenda es <span class="variable">${fecha}</span> en una franja <span class="variable">${franja}</span>. El día antes a la instalación recibirá un mensaje vía WhatsApp para confirmar la visita técnica, es importante confirme para dar progreso a su instalación.</p>
+                    
+                    <p>Su correo electrónico registrado es <span class="variable">${correo}</span>, y sus números de contacto son; <span class="variable">${num1}</span>${txtNum2}. ¿Correcto?</p>
+                    
+                    <p><strong>Para el tema de facturación:</strong></p>
+                    ${facturacionTexto}
+
+                    <div class="salvavidas-box">
+                        <h3>🚨 Salvavidas Móvil</h3>
+                        <p>Aprovecho para comentarle que Mundo quiere que ahorre en su boleta móvil y el día de hoy le entrega la posibilidad de llevar un plan con minutos libres y Spotify que no consume de sus datos por tan solo $5.990 ¿le interesa escuchar la oferta?</p>
+                        <p style="font-size:0.9rem; margin-bottom:0; color: var(--text-muted);"><em>(SI: entregar oferta y cierre / NO: Recuerde que tiene las puertas abiertas para que disfrute de una excelente cobertura. Dar cierre de llamada).</em></p>
+                    </div>
+                `;
+
+            } else {
+                // VARIABLES MÓVIL 
+                const nombre = escapeHTML(document.getElementById('in-m-nombre')?.value) || '[nombre del cliente]';
+                const rut = escapeHTML(document.getElementById('in-m-rut')?.value) || '[Rut del cliente]';
+                const ofertaClave = document.getElementById('in-m-oferta')?.value;
+                const nombreOferta = ofertaClave || '[Plan contratado]';
+                const descripcionOferta = textosPlanes[ofertaClave] || '[Descripción de la oferta]';
+
+                const tipoLineaEl = document.querySelector('input[name="tipo_m_linea"]:checked');
+                const tipoLinea = tipoLineaEl ? tipoLineaEl.value : 'nueva';
+                const compania = document.getElementById('in-m-compania')?.value || '[Compañía]';
+                const numerosPortar = escapeHTML(document.getElementById('in-m-numeros-portar')?.value) || '[números a portar]';
+                const entregaEl = document.querySelector('input[name="tipo_m_entrega"]:checked');
+                const entrega = entregaEl ? entregaEl.value : 'domicilio';
+                const direccion = escapeHTML(document.getElementById('in-m-direccion')?.value) || '[dirección del cliente]';
+                const correo = escapeHTML(document.getElementById('in-m-correo')?.value) || '[correo del cliente]';
+                const num1 = escapeHTML(document.getElementById('in-m-num1')?.value) || '[número 1]';
+                const num2 = escapeHTML(document.getElementById('in-m-num2')?.value);
+                const txtNum2 = num2 ? ` y <span class="variable">${num2}</span>` : '';
+                const tipoClienteEl = document.querySelector('input[name="tipo_m_cliente"]:checked');
+                const tipoCliente = tipoClienteEl ? tipoClienteEl.value : 'nuevo';
+                const ciclo = document.getElementById('in-m-ciclo')?.value || '[Ciclo]';
+                const tipoActivacionEl = document.querySelector('input[name="tipo_m_activacion"]:checked');
+                const tipoActivacion = tipoActivacionEl ? tipoActivacionEl.value : 'nueva_postpago';
+
+                let entregaTexto = '';
+                if(entrega === 'domicilio') {
+                    entregaTexto = `<p>Su chip será enviado a la dirección <span class="variable">${direccion}</span> en un plazo de 2 a 5 días hábiles y recuerde que será contactado por el delivery una vez este se encuentra cerca a su domicilio para la entrega.</p>`;
+                } else {
+                    const priori = document.getElementById('chk-m-prioritario') && document.getElementById('chk-m-prioritario').checked;
+                    const txtDia = priori ? "el día de hoy" : "al día hábil siguiente";
+                    entregaTexto = `<p>Su chip podrá ser retirado <span class="variable">${txtDia}</span> en cualquiera de nuestras sucursales Mundo con su carnet vigente entre las 09:00 y 18:00 según comuna.</p>`;
+                }
+
+                let facturacionTexto = '';
+                if(tipoCliente === 'nuevo') {
+                    facturacionTexto = '<p>Nuestro cobro es por mes adelantado y contamos con 6 ciclos de facturación 1,5,10,15,20 y 25. La primera boleta se genera el día del ciclo asignado más cercano a su fecha de activación. Cuenta con 20 dias para el pago de su boleta y tendrá métodos de pago cómo nuestra sucursal virtual Mundo, Webpay, BancoEstado, Sencillito, Multicaja, entre otros, usando el RUT del titular.</p>';
+                } else {
+                    facturacionTexto = `<p>El servicio nuevo se acopla al mismo ciclo de facturación actual <strong>(Ciclo <span class="variable">${ciclo}</span>)</strong> y recuerde que se puede generar un cobro proporcional desde su fecha de activación a su ciclo asignado solo si corresponde. Cuenta con 20 dias para el pago de su boleta y tendrá métodos de pago cómo nuestra sucursal virtual Mundo, Webpay, BancoEstado, Sencillito, Multicaja, entre otros, usando el RUT del titular.</p>`;
+                }
+
+                let activacionTexto = '';
+                if(tipoActivacion === 'prepago_postpago') {
+                    activacionTexto = '<p>Por último, recuerde que será contactado por el área móvil de portabilidad para solicitar un código que será necesario para la activación de su chip. Al día hábil siguiente de recibir su chip, puede llamar al 6009100100 para activar su número o desde nuestra sucursal virtual en sucursalvirtual.tumundo.cl</p>';
+                } else {
+                    activacionTexto = '<p>Al día hábil siguiente de recibir su chip, puede llamar al 6009100100 para activar su número o desde nuestra sucursal virtual en sucursalvirtual.tumundo.cl. No olvide que a su correo electrónico le llegará un mail con su número asignado en los casos de línea nueva.</p>';
+                }
+
+                htmlGenerado = `
+                    <p>Señor/a <span class="variable">${nombre}</span>, identificado con RUT <span class="variable">${rut}</span>, Le recuerdo la oferta anteriormente contratada.</p>
+                    <p>Usted adquiere el plan móvil <span class="variable">${nombreOferta}</span>.</p>
+                    
+                    <div class="plan-descripcion">
+                        ${descripcionOferta}
+                    </div>
+                    
+                    ${tipoLinea === 'portabilidad' ? `<p>Con portabilidad del número <span class="variable">${numerosPortar}</span> de la compañía donante <span class="variable">${compania}</span></p>` : ''}
+                    
+                    <p>Su correo electrónico registrado es <span class="variable">${correo}</span>, y sus números de contacto son; <span class="variable">${num1}</span>${txtNum2}. ¿Correcto?</p>
+                    
+                    ${entregaTexto}
+
+                    <p><strong>Para el tema de facturación:</strong></p>
+                    ${facturacionTexto}
+
+                    ${activacionTexto}
+
+                    <div class="salvavidas-box" style="border-left-color: var(--success); background-color: var(--success-bg);">
+                        <h3 style="color: var(--success);">✅ Cierre de Llamada</h3>
+                        <p>Sin más que agregar agradezco su tiempo en línea y le doy la cordial bienvenida a Mundo. ¿cuenta con algún referido o cercano al que le quiere entregar este mismo beneficio?</p>
+                    </div>
+                `;
+            }
+
+            contenedor.innerHTML = htmlGenerado;
+
+            // Transición de vistas y Stepper
+            document.getElementById('vista-formulario').classList.remove('active');
+            document.getElementById('vista-lectura').classList.add('active');
+            document.getElementById('step-1').classList.remove('active');
+            document.getElementById('step-2').classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // VOLVER Y COPIAR
+        // ==========================================
+        function volverEdicion() {
+            document.getElementById('vista-lectura').classList.remove('active');
+            document.getElementById('vista-formulario').classList.add('active');
+            document.getElementById('step-2').classList.remove('active');
+            document.getElementById('step-1').classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function copiarAlPortapapeles() {
+            const divTexto = document.getElementById('contenedor-texto');
+            let textoLimpio = divTexto.innerText.replace(/🚨|✅/g, '').replace(/\n{3,}/g, '\n\n').trim();
+
+            navigator.clipboard.writeText(textoLimpio).then(() => {
+                const btn = document.querySelector('.btn-copiar');
+                const originalContent = btn.innerHTML;
+                btn.innerHTML = "<span>✔️</span> ¡Guion Copiado!";
+                btn.style.backgroundColor = "var(--success)";
+                btn.style.color = "#fff";
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalContent;
+                    btn.style.backgroundColor = "";
+                    btn.style.color = "";
+                }, 3000);
+            }).catch(err => {
+                alert("Selecciona el texto y presiona Ctrl+C");
+            });
+        }
+    </script>
+</body>
+</html>
